@@ -1,0 +1,1100 @@
+% !TEX program = xelatex
+% Бие даалт №2 — F.CSM301 Алгоритмын шинжилгээ ба зохиомж
+% Хөрвүүлэх: latexmk -xelatex prj2_report.tex   (эсвэл xelatex 2 удаа)
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.9]
+\usepackage[a4paper,left=30mm,right=15mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{tocloft}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,unicode,bookmarksnumbered]{hyperref}
+\usepackage{xurl}
+\usepackage{polyglossia}
+\setdefaultlanguage{mongolian}
+\setotherlanguage{english}
+
+\linespread{1.15}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{nosep,leftmargin=*,topsep=2pt}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+
+\definecolor{passgreen}{HTML}{1E8449}
+\definecolor{failred}{HTML}{C0392B}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{conbg}{HTML}{1E1E1E}
+\definecolor{kw}{HTML}{0033B3}
+\definecolor{cm}{HTML}{8C8C8C}
+\definecolor{str}{HTML}{067D17}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+% --- гарчиг, тайлбарын нэрс
+\gappto\captionsmongolian{%
+  \renewcommand{\contentsname}{ГАРЧИГ}%
+  \renewcommand{\listfigurename}{ЗУРГИЙН ЖАГСААЛТ}%
+  \renewcommand{\listtablename}{ХҮСНЭГТИЙН ЖАГСААЛТ}%
+  \renewcommand{\figurename}{Зураг}%
+  \renewcommand{\tablename}{Хүснэгт}}
+\renewcommand{\lstlistingname}{Код}
+\captionsetup{font=small,labelfont=bf,labelsep=colon,skip=4pt}
+\captionsetup[table]{position=top}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftfigpresnum}{Зураг~}
+\renewcommand{\cfttabpresnum}{Хүснэгт~}
+\setlength{\cftfignumwidth}{5.5em}
+\setlength{\cfttabnumwidth}{6.5em}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% --- кодын жагсаалт
+\lstdefinestyle{base}{basicstyle=\ttfamily\footnotesize,numbers=left,numberstyle=\tiny\color{gray},
+  numbersep=6pt,breaklines=true,breakatwhitespace=false,showstringspaces=false,tabsize=4,
+  backgroundcolor=\color{codebg},frame=single,rulecolor=\color{black!15},
+  keywordstyle=\color{kw}\bfseries,commentstyle=\color{cm}\itshape,stringstyle=\color{str},
+  columns=fullflexible,keepspaces=true,xleftmargin=1.5em,framexleftmargin=1.5em,
+  aboveskip=6pt,belowskip=6pt,literate={→}{{$\rightarrow$}}1 {—}{{---}}1}
+\lstdefinestyle{javastyle}{style=base,language=Java}
+\lstdefinestyle{pystyle}{style=base,language=Python}
+\lstdefinestyle{console}{basicstyle=\ttfamily\scriptsize\color{white},backgroundcolor=\color{conbg},
+  frame=single,rulecolor=\color{conbg},breaklines=true,columns=fullflexible,keepspaces=true,
+  aboveskip=4pt,belowskip=6pt}
+\captionsetup[lstlisting]{font=small,labelformat=empty,singlelinecheck=false}
+
+\hypersetup{pdftitle={Бие даалт №2 — Б. Отгонсүх},pdfauthor={Б. Отгонсүх}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\bfseries ШИНЖЛЭХ УХААН ТЕХНОЛОГИЙН ИХ СУРГУУЛЬ\par}
+\vspace{2pt}
+{\small Мэдээлэл, холбооны технологийн сургууль\par}
+\vspace{18mm}
+\includegraphics[width=32mm]{img/must_logo.png}\par
+\vspace{18mm}
+{\fontsize{24}{30}\selectfont\bfseries БИЕ ДААЛТЫН АЖЛЫН\\ТАЙЛАН\par}
+\vspace{10mm}
+{\large\bfseries Алгоритмын шинжилгээ ба зохиомж (F.CSM301)\par}
+\vspace{2mm}
+{\small 2026–2027 оны хичээлийн жилийн намрын улирал\par}
+\vspace{2mm}
+{Бие даалт №2\par}
+\vspace{22mm}
+\begin{tabular}{@{}p{55mm}p{95mm}@{}}
+\textbf{Бие даалтын ажлын нэр:} & Графын хайлт, тэмдэгт мөрийн хайлт ба хомхойлох алгоритм \\[6pt]
+\textbf{Гүйцэтгэсэн түвшин:} & A түвшин (Java ба Python) \\[6pt]
+\textbf{Хичээл заасан багш:} & Д. Батмөнх \\[6pt]
+\textbf{Бие даалт гүйцэтгэсэн:} & Оюутан: Б. Отгонсүх /B242270021/ \\
+\end{tabular}
+\vfill
+Улаанбаатар хот\\2026 он
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+
+\section{Оршил}
+
+\subsection{Зорилго}
+
+Графын гүн хайлт (DFS) болон гүехэн хайлт (BFS), тэмдэгт мөрийн хайлт болон
+хомхойлох (greedy) алгоритмуудын үндсэн зарчмыг ойлгож хэрэгжүүлэх. Бодлого бүрийн хугацааны болон
+санах ойн зарцуулалтыг онолын хувьд (O тэмдэглэгээ) тодорхойлж, мөн бодит хэмжилтээр баталгаажуулах.
+
+\subsection{Гүйцэтгэсэн ажил}
+
+\begin{table}[H]
+\centering\small
+\caption{Гүйцэтгэсэн бодлогууд}
+\begin{tabularx}{\linewidth}{LLLLL}
+\toprule
+\textbf{Төвшин} & \textbf{Бодлого} & \textbf{LeetCode} & \textbf{Арга} & \textbf{Хэл} \\
+\midrule
+C & 1. Find the Index of the First Occurrence in a String & №28 & Тэмдэгт мөрийн хайлт (KMP) & Java, Python \\
+C & 2. Flood Fill & №733 & Гүн хайлт (DFS) & Java, Python \\
+C & 3. Assign Cookies & №455 & Хомхойлох арга & Java, Python \\
+B & 4. Jump Game II & №45 & Хомхойлох арга (арагшаа) & Java, Python \\
+B & 5. Open the Lock & №752 & Гүехэн хайлт (BFS) & Java, Python \\
+A & 4, 5-р бодлогын сайжруулсан хувилбар & — & урагшаа хомхойлох арга (түвшний BFS), хоёр талын BFS & Java, Python \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A түвшний шаардлагын дагуу C ба B түвшний бүх бодлогыг \textbf{Java} болон \textbf{Python}
+гэсэн 2 хэл дээр бодсон. B түвшний 2 бодлогын (4 ба 5) гүйцэтгэлийг хомхойлох болон гүехэн хайлтын
+аргаар сайжруулсан A хувилбарыг тусад нь бичиж, B хувилбартай гүйцэтгэлийн хугацаа болон санах
+ойн хэрэглээгээр харьцуулсан. B ба A хувилбарууд өөр өөр алгоритм ашигладаг.
+
+\subsection{Орчин ба хэмжилтийн арга}
+
+\begin{itemize}
+
+\item Процессор: Intel Xeon (2 цөм, виртуал машин); үйлдлийн систем: Ubuntu 24.04 Linux.
+\item Java: OpenJDK 21. Python: Python 3.13 (CPython).
+\item \textbf{Хугацаа.} Java дээр JIT хөрвүүлэгчийг 3 удаа халаасны дараа 9 удаа, Python дээр 7 удаа
+(1 секундээс удаан бол 3 удаа) ажиллуулж \textbf{медиан} утгыг миллисекундээр (мс) авсан.
+\item \textbf{Санах ой (Java).} \code{ThreadMXBean.getThreadAllocatedBytes()}-аар нэг ажиллагааны
+турш урсгалын \textbf{нийт хуваарилсан} байтыг хэмжсэн. Энэ нь хог цуглуулагчийн дараа нь
+цэвэрлэх түр объектуудыг ч тоолно.
+\item \textbf{Санах ой (Python).} \code{tracemalloc} модулиор нэг ажиллагааны турш хүрсэн
+\textbf{оргил (peak)} хэмжээг хэмжсэн.
+\item Хоёр хэл дээр ижил оролт (хэмжээ, үүсгэх дүрэм) ашигласан. Түүхий үр дүн Хавсралт 2-т байна.
+Хэмжилтийг \code{.report/run\_all.sh}, тайланг \code{.report/build\_latex.py} скриптээр дахин үүсгэж болно.
+
+\end{itemize}
+
+\subsection{Файлын бүтэц}
+
+\begin{table}[H]
+\centering\small
+\caption{Төслийн файлын бүтэц}
+\begin{tabularx}{\linewidth}{LL}
+\toprule
+\textbf{Файл} & \textbf{Агуулга} \\
+\midrule
+\code{java/P1… P5*.java} & Java шийдэл ба тест (\code{main}) \\
+\code{python/p1\_… p5\_*.py} & Python шийдэл ба тест (\code{\_\_main\_\_}) \\
+\code{.report/bench/} & хугацаа, санах ойн хэмжилтийн программ \\
+\code{docs/latex/prj2\_report.tex, .pdf} & тайлан (LaTeX) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Бодлого 1: Find the Index of the First Occurrence in a String (C түвшин)}
+\noindent\textit{LeetCode №28:} \url{https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/}
+
+\subsection{Бодлогын зорилго}
+
+\code{haystack} мөрөөс \code{needle} мөр анх удаа орсон байрлалын индексийг
+олох; олдохгүй бол −1 буцаана. \code{indexOf}, \code{find}, \code{in} зэрэг хэлний бэлэн
+хайлтын функц \textbf{ашиглахгүй}. Хязгаар: 1 ≤ урт ≤ 10\textsuperscript{4}, зөвхөн жижиг латин үсэг.
+
+\subsection{Алгоритмын санаа}
+
+Энгийн (naive) хайлт haystack-ийн байрлал бүрээс needle-ийг эхнээс нь дахин харьцуулдаг.
+Тэмдэгт зөрөхөд дараагийн байрлалаас дахин эхэлдэг тул хамгийн муу тохиолдолд O(n·m) хугацаа
+зарцуулна. Үүний оронд \textbf{KMP (Knuth–Morris–Pratt)} алгоритм
+ашигласан:
+
+\begin{enumerate}
+
+\item \textbf{Урьдчилсан боловсруулалт.} needle-ийн угтвар бүрийн хувьд \code{lps[i]}-г бодно:
+needle[0..i]-ийн өөрөөсөө богино, угтвар бөгөөд нэгэн зэрэг дагавар болдог хамгийн урт хэсгийн урт.
+\item \textbf{Хайлт.} haystack-ийг зүүнээс баруун тийш нэг удаа гүйнэ. j нь needle-ийн тохирсон
+тэмдэгтийн тоо. Тэмдэгт зөрвөл \code{j = lps[j − 1]} болгож, аль хэдийн тохирсон хэсгийг
+дахин шалгахгүй; i индекс \textbf{хэзээ ч буцахгүй}.
+\item j = m болбол бүтэн тохирол олдсон тул i − m + 1-ийг буцаана.
+
+\end{enumerate}
+
+Жишээ: needle = "issip" үед lps = [0, 0, 0, 1, 0]. "mississippi" дээр хайхад 4-р байрлалаас
+тохирол олдоно.
+
+\subsection{Хэрэгжүүлэлт}
+
+\lstinputlisting[style=javastyle,title={Java --- \texttt{java/P1StrStr.java}}]{code/java/P1StrStr.java}
+
+\lstinputlisting[style=pystyle,title={Python --- \texttt{python/p1\_str\_str.py}}]{code/python/p1_str_str.py}
+
+\subsection{Тестийн үр дүн}
+
+Java программын \code{main} функц болон Python файлын \code{\_\_main\_\_} хэсэг LeetCode дээрх жишээ болон нэмэлт тестүүдийг ажиллуулж, зөв хариутай харьцуулна. Java дээр 6/6, Python дээр 6/6 тест амжилттай давсан. Тест бүрт KMP ба энгийн хайлтын хариу зөв хариутай тэнцүү эсэхийг шалгасан.
+
+\begin{table}[H]
+\centering\small
+\caption{Find the Index of the First Occurrence in a String: тестийн үр дүн}
+\begin{tabularx}{\linewidth}{cXlcc}
+\toprule
+\textbf{№} & \textbf{Оролт} & \textbf{Зөв хариу} & \textbf{Java} & \textbf{Python} \\
+\midrule
+1 & \code{"sadbutsad", "sad"} & 0 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+2 & \code{"leetcode", "leeto"} & -1 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+3 & \code{"a", "a"} & 0 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+4 & \code{"mississippi", "issip"} & 4 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+5 & \code{"aaaaab", "aab"} & 3 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+6 & \code{"abc", "abcd"} & -1 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}[style=console,title={\$ java P1StrStr}]
+Test 1: ("sadbutsad", "sad") -> 0, expected 0  PASS
+Test 2: ("leetcode", "leeto") -> -1, expected -1  PASS
+Test 3: ("a", "a") -> 0, expected 0  PASS
+Test 4: ("mississippi", "issip") -> 4, expected 4  PASS
+Test 5: ("aaaaab", "aab") -> 3, expected 3  PASS
+Test 6: ("abc", "abcd") -> -1, expected -1  PASS
+6/6 passed
+\end{lstlisting}
+
+\begin{lstlisting}[style=console,title={\$ python3 p1\_str\_str.py}]
+Test 1: ("sadbutsad", "sad") -> 0, expected 0  PASS
+Test 2: ("leetcode", "leeto") -> -1, expected -1  PASS
+Test 3: ("a", "a") -> 0, expected 0  PASS
+Test 4: ("mississippi", "issip") -> 4, expected 4  PASS
+Test 5: ("aaaaab", "aab") -> 3, expected 3  PASS
+Test 6: ("abc", "abcd") -> -1, expected -1  PASS
+6/6 passed
+\end{lstlisting}
+
+\subsection{Хугацааны зарцуулалт}
+
+lps хүснэгтийг бодоход O(m), хайлтад O(n) хугацаа зарцуулна. Хайлтын давталтад
+j нь алхам бүрт хамгийн ихдээ 1-ээр өсдөг, \code{while} давталт бүр j-г багасгадаг тул нийт
+буцалтын тоо n-ээс хэтрэхгүй (нэгжийн шинжилгээ):
+
+\begin{center}\itshape T(n, m) = O(m) + O(n) = O(n + m)\end{center}
+
+Хэмжилтэд энгийн хайлтын хамгийн муу тохиолдлыг ашигласан: haystack = "aa…a" + needle,
+needle = "a…ab" (m = 100), тохирол зөвхөн төгсгөлд байна. n 16 дахин өсөхөд KMP-ийн хугацаа
+Java дээр 18.3, Python дээр 15.9 дахин өссөн нь шугаман өсөлт юм.
+
+\begin{table}[H]
+\centering\small
+\caption{Find the Index of the First Occurrence in a String: хэмжсэн хугацаа ба санах ой}
+\begin{tabularx}{\linewidth}{lRRRR}
+\toprule
+\textbf{n (haystack-ийн урт)} & \textbf{Java хугацаа (мс)} & \textbf{Python хугацаа (мс)} & \textbf{Java хуваарилсан} & \textbf{Python оргил} \\
+\midrule
+100 000 & 0.414 & 9.69 & 0.4 КБ & 0.9 КБ \\
+200 000 & 0.950 & 19.4 & 0.4 КБ & 0.9 КБ \\
+400 000 & 1.91 & 38.6 & 0.4 КБ & 0.9 КБ \\
+800 000 & 3.80 & 77.3 & 0.4 КБ & 0.9 КБ \\
+1 600 000 & 7.59 & 154 & 0.4 КБ & 0.9 КБ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{fig/p1_time.png}
+\caption{Find the Index of the First Occurrence in a String: n өсөхөд гүйцэтгэлийн хугацаа (логарифм тэнхлэг)}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Энгийн хайлт ба KMP-ийн хугацаа (мс), m = 100}
+\begin{tabularx}{\linewidth}{lRRRRRR}
+\toprule
+\textbf{n} & \textbf{Java энгийн} & \textbf{Java KMP} & \textbf{харьцаа} & \textbf{Python энгийн} & \textbf{Python KMP} & \textbf{харьцаа} \\
+\midrule
+100 000 & 10.5 & 0.414 & \textbf{25×} & 340 & 9.69 & \textbf{35×} \\
+200 000 & 21.2 & 0.950 & \textbf{22×} & 678 & 19.4 & \textbf{35×} \\
+400 000 & 42.4 & 1.91 & \textbf{22×} & 1 350 & 38.6 & \textbf{35×} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Энгийн хайлт байрлал бүрт needle-ийн 100 тэмдэгтийг харьцуулдаг тул ижил оролт дээр
+KMP-ээс Java дээр ≈22, Python дээр ≈35 дахин удаан
+ажилласан. Энэ зөрүү m өсөх тусам нэмэгдэнэ.
+
+\subsection{Санах ойн зарцуулалт}
+
+Нэмэлт санах ой нь зөвхөн m урттай \code{lps} массив буюу \textbf{O(m)}. Хэмжилтээр
+Java дээр 0.4 КБ (100 бүхэл тоо = 400 байт), Python дээр 0.9 КБ гарсан бөгөөд n-ээс
+хамаарахгүй тогтмол байна. haystack-ийг хуулахгүй, зүсэхгүй.
+
+\section{Бодлого 2: Flood Fill (C түвшин)}
+\noindent\textit{LeetCode №733:} \url{https://leetcode.com/problems/flood-fill/}
+
+\subsection{Бодлогын зорилго}
+
+m × n хэмжээтэй зургийн (sr, sc) пикселээс эхлэн түүнтэй ижил өнгөтэй, дээш, доош,
+зүүн, баруун тийш холбогдсон бүх пикселийг \code{color} өнгөөр будах. Хязгаар: 1 ≤ m, n ≤ 50.
+
+\subsection{Алгоритмын санаа}
+
+Зургийг граф гэж үзнэ: пиксел бүр орой, хөрш 4 пиксел нь ирмэг. Эхлэх пикселийн
+хуучин өнгийг \code{old} гэвэл эхлэх пикселтэй холбогдсон, old өнгөтэй бүх оройг \textbf{гүн
+хайлтаар (DFS)} олж будна.
+
+\begin{enumerate}
+
+\item old = color бол юу ч өөрчлөхгүй (эс тэгвээс будсан пиксел дахин old мэт харагдаж, хайлт
+дуусахгүй).
+\item Эхлэх пикселийг будаж стект хийнэ. Стекээс сүүлд орсон пикселийг авч (LIFO — гүн хайлтын
+дараалал), old өнгөтэй хөрш бүрийг будаж стект хийнэ.
+\item Пикселийг стект хийхдээ шууд буддаг тул тусдаа \code{visited} массив хэрэггүй: будсан
+пиксел дахин old-той тэнцэхгүй.
+
+\end{enumerate}
+
+Дахин дуудах (рекурсив) DFS-ийн оронд тодорхой стек ашигласан. Учир нь том зурагт (хэмжилтэд
+2000 × 2000) дуудалтын гүн пикселийн тоонд хүрч, Java-д \code{StackOverflowError}, Python-д
+\code{RecursionError} алдаа гарна.
+
+\subsection{Хэрэгжүүлэлт}
+
+\lstinputlisting[style=javastyle,title={Java --- \texttt{java/P2FloodFill.java}}]{code/java/P2FloodFill.java}
+
+\lstinputlisting[style=pystyle,title={Python --- \texttt{python/p2\_flood\_fill.py}}]{code/python/p2_flood_fill.py}
+
+\subsection{Тестийн үр дүн}
+
+Java программын \code{main} функц болон Python файлын \code{\_\_main\_\_} хэсэг LeetCode дээрх жишээ болон нэмэлт тестүүдийг ажиллуулж, зөв хариутай харьцуулна. Java дээр 4/4, Python дээр 4/4 тест амжилттай давсан. 2 ба 3-р тест нь old = color тохиолдлыг шалгана.
+
+\begin{table}[H]
+\centering\small
+\caption{Flood Fill: тестийн үр дүн}
+\begin{tabularx}{\linewidth}{cXlcc}
+\toprule
+\textbf{№} & \textbf{Оролт} & \textbf{Зөв хариу} & \textbf{Java} & \textbf{Python} \\
+\midrule
+1 & \code{[[1,1,1],[1,1,0],[1,0,1]], (1,1), 2} & [[2,2,2],[2,2,0],[2,0,1]] & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+2 & \code{[[0,0,0],[0,0,0]], (0,0), 0} & өөрчлөгдөхгүй & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+3 & \code{[[0,0,0],[0,1,1]], (1,1), 1} & өөрчлөгдөхгүй & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+4 & \code{[[1,0,1],[0,1,0],[1,0,1]], (1,1), 3} & зөвхөн төв 3 болно & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}[style=console,title={\$ java P2FloodFill}]
+Test 1: [[2, 2, 2], [2, 2, 0], [2, 0, 1]]  PASS
+Test 2: [[0, 0, 0], [0, 0, 0]]  PASS
+Test 3: [[0, 0, 0], [0, 1, 1]]  PASS
+Test 4: [[1, 0, 1], [0, 3, 0], [1, 0, 1]]  PASS
+4/4 passed
+\end{lstlisting}
+
+\begin{lstlisting}[style=console,title={\$ python3 p2\_flood\_fill.py}]
+Test 1: [[2, 2, 2], [2, 2, 0], [2, 0, 1]]  PASS
+Test 2: [[0, 0, 0], [0, 0, 0]]  PASS
+Test 3: [[0, 0, 0], [0, 1, 1]]  PASS
+Test 4: [[1, 0, 1], [0, 3, 0], [1, 0, 1]]  PASS
+4/4 passed
+\end{lstlisting}
+
+\subsection{Хугацааны зарцуулалт}
+
+N = m·n пикселийн тоо. Пиксел бүр стект хамгийн ихдээ нэг удаа орж, 4 хөршөө шалгана:
+
+\begin{center}\itshape T(N) = O(V + E) = O(N + 4N) = O(N)\end{center}
+
+Хэмжилтэд бүх пиксел нь нэг өнгөтэй N × N зургийг төвөөс нь бүхэлд нь будсан (хамгийн муу
+тохиолдол). Ажиллуулалт бүрт өнгийг 1 ба 2-ын хооронд сольж байгаа тул зураг дахин хуулах
+шаардлагагүй. N = 250 000-аас 4 000 000 болж 16 дахин өсөхөд хугацаа Java дээр
+14.5, Python дээр 17.3 дахин өссөн нь шугаман өсөлт юм. Жижиг N үед
+Java-гийн хугацаа JIT болон кэшийн нөлөөгөөр тогтворгүй байдаг тул эхний хоёр мөрийг тооцоогүй.
+
+\begin{table}[H]
+\centering\small
+\caption{Flood Fill: хэмжсэн хугацаа ба санах ой}
+\begin{tabularx}{\linewidth}{lRRRR}
+\toprule
+\textbf{n (пикселийн тоо)} & \textbf{Java хугацаа (мс)} & \textbf{Python хугацаа (мс)} & \textbf{Java хуваарилсан} & \textbf{Python оргил} \\
+\midrule
+15 625 & 0.330 & 6.87 & 61.1 КБ & 235.5 КБ \\
+62 500 & 0.523 & 27.5 & 244.2 КБ & 970.9 КБ \\
+250 000 & 2.34 & 121 & 976.6 КБ & 6.6 МБ \\
+1 000 000 & 9.77 & 514 & 3.8 МБ & 28.6 МБ \\
+4 000 000 & 33.8 & 2 105 & 15.3 МБ & 118.9 МБ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{fig/p2_time.png}
+\caption{Flood Fill: n өсөхөд гүйцэтгэлийн хугацаа (логарифм тэнхлэг)}
+\end{figure}
+
+\subsection{Санах ойн зарцуулалт}
+
+Нэмэлт санах ой нь зөвхөн стек. Хамгийн муу тохиолдолд бүх пиксел стект нэгэн зэрэг байж
+болох тул \textbf{O(N)}. Java хувилбар урьдчилан N урттай \code{int[]} массив үүсгэдэг тул
+хуваарилалт яг 4·N байт (N = 4 000 000 үед 15.3 МБ). Python-д стекийн элемент бүр
+(r, c) хос (tuple) объект тул пиксел тутамд ≈31 байт, оргил нь
+118.9 МБ болсон. Зургийг өөр дээр нь шууд будаж байгаа тул үр дүнд зориулсан нэмэлт массив хэрэггүй.
+
+\section{Бодлого 3: Assign Cookies (C түвшин)}
+\noindent\textit{LeetCode №455:} \url{https://leetcode.com/problems/assign-cookies/}
+
+\subsection{Бодлогын зорилго}
+
+Хүүхэд бүрт хамгийн ихдээ нэг жигнэмэг өгнө. i-р хүүхэд g[i]-ээс багагүй хэмжээтэй
+жигнэмэг авбал сэтгэл хангалуун болно. Сэтгэл хангалуун хүүхдийн тоог хамгийн их болгох.
+
+\subsection{Алгоритмын санаа}
+
+\begin{enumerate}
+
+\item Хүүхдийн шаардлага g ба жигнэмэгийн хэмжээ s-ийг өсөхөөр эрэмбэлнэ.
+\item Жигнэмэгийг жижгээс нь эхлэн авч, хараахан жигнэмэг аваагүй хүүхдүүдээс хамгийн бага
+шаардлагатайд нь өгч болох эсэхийг шалгана. Хүрэлцэх бол тэр хүүхдэд өгнө, хүрэлцэхгүй бол уг жигнэмэг үлдсэн
+бүх хүүхдэд бага тул орхино.
+
+\end{enumerate}
+
+\textbf{Хомхойлох сонголт зөв байх үндэслэл.} Хамгийн бага шаардлагатай хүүхдийг хангаж чадах хамгийн
+жижиг жигнэмэгийг түүнд өгөх нь алдагдалгүй: хэрэв оновчтой шийдэлд энэ хүүхэд өөр (томоохон)
+жигнэмэг авсан бол хоёр жигнэмэгийг солиход хариу муудахгүй (солилцооны аргумент). Том жигнэмэг
+дараагийн, илүү шаардлагатай хүүхдэд үлдэнэ.
+
+\subsection{Хэрэгжүүлэлт}
+
+\lstinputlisting[style=javastyle,title={Java --- \texttt{java/P3AssignCookies.java}}]{code/java/P3AssignCookies.java}
+
+\lstinputlisting[style=pystyle,title={Python --- \texttt{python/p3\_assign\_cookies.py}}]{code/python/p3_assign_cookies.py}
+
+\subsection{Тестийн үр дүн}
+
+Java программын \code{main} функц болон Python файлын \code{\_\_main\_\_} хэсэг LeetCode дээрх жишээ болон нэмэлт тестүүдийг ажиллуулж, зөв хариутай харьцуулна. Java дээр 6/6, Python дээр 6/6 тест амжилттай давсан. 
+
+\begin{table}[H]
+\centering\small
+\caption{Assign Cookies: тестийн үр дүн}
+\begin{tabularx}{\linewidth}{cXlcc}
+\toprule
+\textbf{№} & \textbf{Оролт} & \textbf{Зөв хариу} & \textbf{Java} & \textbf{Python} \\
+\midrule
+1 & \code{g=[1,2,3], s=[1,1]} & 1 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+2 & \code{g=[1,2], s=[1,2,3]} & 2 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+3 & \code{g=[10,9,8,7], s=[5,6,7,8]} & 2 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+4 & \code{g=[1,2,3], s=[]} & 0 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+5 & \code{g=[2], s=[1,1,1]} & 0 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+6 & \code{g=[1,1,1], s=[3]} & 1 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}[style=console,title={\$ java P3AssignCookies}]
+Test 1: g=[1, 2, 3], s=[1, 1] -> 1, expected 1  PASS
+Test 2: g=[1, 2], s=[1, 2, 3] -> 2, expected 2  PASS
+Test 3: g=[10, 9, 8, 7], s=[5, 6, 7, 8] -> 2, expected 2  PASS
+Test 4: g=[1, 2, 3], s=[] -> 0, expected 0  PASS
+Test 5: g=[2], s=[1, 1, 1] -> 0, expected 0  PASS
+Test 6: g=[1, 1, 1], s=[3] -> 1, expected 1  PASS
+6/6 passed
+\end{lstlisting}
+
+\begin{lstlisting}[style=console,title={\$ python3 p3\_assign\_cookies.py}]
+Test 1: g=[1, 2, 3], s=[1, 1] -> 1, expected 1  PASS
+Test 2: g=[1, 2], s=[1, 2, 3] -> 2, expected 2  PASS
+Test 3: g=[10, 9, 8, 7], s=[5, 6, 7, 8] -> 2, expected 2  PASS
+Test 4: g=[1, 2, 3], s=[] -> 0, expected 0  PASS
+Test 5: g=[2], s=[1, 1, 1] -> 0, expected 0  PASS
+Test 6: g=[1, 1, 1], s=[3] -> 1, expected 1  PASS
+6/6 passed
+\end{lstlisting}
+
+\subsection{Хугацааны зарцуулалт}
+
+g нь n, s нь m урттай бол эрэмбэлэлт O(n log n + m log m), дараагийн хоёр заагчтай
+давталт O(n + m):
+
+\begin{center}\itshape T(n, m) = O(n log n + m log m)\end{center}
+
+Хэмжилтэд n = m, утгууд 1…n мужид санамсаргүй. n 16 дахин өсөхөд хугацаа Java дээр 19.7,
+Python дээр 22.2 дахин өссөн нь n log n-ийн таамаглалд (≈20
+дахин) ойр байна. Хугацааны дийлэнхийг эрэмбэлэлт эзэлдэг.
+
+\begin{table}[H]
+\centering\small
+\caption{Assign Cookies: хэмжсэн хугацаа ба санах ой}
+\begin{tabularx}{\linewidth}{lRRRR}
+\toprule
+\textbf{n (хүүхэд = жигнэмэг)} & \textbf{Java хугацаа (мс)} & \textbf{Python хугацаа (мс)} & \textbf{Java хуваарилсан} & \textbf{Python оргил} \\
+\midrule
+100 000 & 10.5 & 32.7 & 781.3 КБ & 1.9 МБ \\
+200 000 & 22.4 & 70.0 & 1.5 МБ & 3.8 МБ \\
+400 000 & 46.8 & 152 & 3.1 МБ & 7.6 МБ \\
+800 000 & 98.2 & 333 & 6.1 МБ & 15.3 МБ \\
+1 600 000 & 207 & 727 & 12.2 МБ & 30.5 МБ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{fig/p3_time.png}
+\caption{Assign Cookies: n өсөхөд гүйцэтгэлийн хугацаа (логарифм тэнхлэг)}
+\end{figure}
+
+\subsection{Санах ойн зарцуулалт}
+
+Java-гийн \code{Arrays.sort(int[])} (Dual-Pivot Quicksort) массивыг өөр дээр нь
+эрэмбэлж, O(log n) стек хэрэглэнэ. Хүснэгтэд харагдах 12.2 МБ нь хэмжилтийн программ анхны
+массивыг хадгалахын тулд хийсэн хоёр \code{clone()} хуулбар юм (2 × 4·n байт). Python-ийн
+\code{sorted()} шинэ жагсаалт үүсгэдэг тул оргил санах ой хоёр жагсаалтын хуулбар буюу
+\textbf{O(n + m)} (30.5 МБ). Хоёр заагчтай давталт өөрөө \textbf{O(1)} нэмэлт санах ой хэрэглэнэ.
+
+\section{Бодлого 4: Jump Game II (B ба A түвшин)}
+\noindent\textit{LeetCode №45:} \url{https://leetcode.com/problems/jump-game-ii/}
+
+\subsection{Бодлогын зорилго}
+
+nums[i] нь i байрлалаас урагш хамгийн ихдээ хэдэн алхам үсэрч болохыг заана. 0-р
+байрлалаас сүүлийн байрлалд хүрэх \textbf{хамгийн цөөн} үсрэлтийн тоог олох. Сүүлийн байрлалд заавал
+хүрч болно гэж баталгаатай. Хязгаар: n ≤ 10\textsuperscript{4}, 0 ≤ nums[i] ≤ 1000.
+
+\subsection{Алгоритмын санаа (B түвшин)}
+
+\textbf{Арагшаа хомхойлох арга.} Зорилтот байрлалыг сүүлийн индекс гэж эхэлнэ. Зүүн
+талаас нь эхлэн хайж, зорилтот байрлалд нэг үсрэлтээр хүрч чадах \textbf{хамгийн зүүн} i индексийг
+олно. Тэр i-г шинэ зорилт болгож, үсрэлтийн тоог 1-ээр нэмнэ. Зорилт 0 болтол давтана.
+
+\textbf{Хомхойлох аргыг сонгосон үндэслэл.} d(i) нь i байрлалд хүрэх хамгийн цөөн үсрэлтийн тоо
+байг. j < i бол d(j) ≤ d(i): i-д хүрэх замын аль нэг үсрэлт j-г давж гарсан бол тэр үсрэлтийг
+j дээр зогсоож болно. Иймд зорилтод нэг үсрэлтээр хүрч чадах хамгийн зүүн байрлалыг сонгох нь
+үргэлж хамгийн сайн сонголт бөгөөд буцаж засах шаардлагагүй. Динамик программчлалтай харьцуулахад dp хүснэгт
+хэрэггүй, санах ой O(1).
+
+\textbf{Сул тал:} алхам бүрт 0-ээс эхлэн дахин хайдаг. Бүх элемент 1 үед n − 1 алхам хийх бөгөөд
+алхам бүр зорилт хүртэл бүх индексийг шалгана: нийт ≈ n\textsuperscript{2}/2 харьцуулалт.
+
+\subsection{Хэрхэн сайжруулсан (A түвшин)}
+
+\textbf{Урагшаа хомхойлох арга буюу түвшний гүехэн хайлт.} Байрлалуудыг граф гэж үзвэл
+k удаа үсэрч хүрэх байрлалууд нь BFS-ийн k-р түвшин бөгөөд тэдгээр нь \textbf{тасралтгүй муж}
+[start, end] үүсгэнэ. Иймд дараалал (queue) хэрэггүй:
+
+\begin{enumerate}
+
+\item Массивыг зүүнээс баруун тийш нэг удаа гүйж, одоогийн түвшний байрлалуудаас хүрч болох хамгийн
+холын байрлалыг \code{farthest}-д хадгална (хомхойлох сонголт: хамгийн хол хүрэхийг сонгоно).
+\item i нь одоогийн түвшний төгсгөл \code{end}-д хүрвэл үсрэлт нэмж, дараагийн түвшний төгсгөлийг
+\code{end = farthest} болгоно.
+
+\end{enumerate}
+
+Индекс бүрийг нэг л удаа харах тул хугацаа O(n) болж, дахин хайлт бүрэн арилна. B ба A хувилбарын
+хариу ижил эсэхийг тест бүрт болон санамсаргүй 3000 оролт дээр шалгасан.
+
+\subsection{Хэрэгжүүлэлт}
+
+\lstinputlisting[style=javastyle,title={Java --- \texttt{java/P4JumpGame.java}}]{code/java/P4JumpGame.java}
+
+\lstinputlisting[style=pystyle,title={Python --- \texttt{python/p4\_jump\_game.py}}]{code/python/p4_jump_game.py}
+
+\subsection{Тестийн үр дүн}
+
+Java программын \code{main} функц болон Python файлын \code{\_\_main\_\_} хэсэг LeetCode дээрх жишээ болон нэмэлт тестүүдийг ажиллуулж, зөв хариутай харьцуулна. Java дээр 6/6, Python дээр 6/6 тест амжилттай давсан. Тест бүрт B ба A хувилбарын хариуг зөв хариутай харьцуулсан.
+
+\begin{table}[H]
+\centering\small
+\caption{Jump Game II: тестийн үр дүн}
+\begin{tabularx}{\linewidth}{cXlcc}
+\toprule
+\textbf{№} & \textbf{Оролт} & \textbf{Зөв хариу} & \textbf{Java} & \textbf{Python} \\
+\midrule
+1 & \code{[2,3,1,1,4]} & 2 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+2 & \code{[2,3,0,1,4]} & 2 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+3 & \code{[0]} & 0 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+4 & \code{[1,2]} & 1 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+5 & \code{[1,1,1,1]} & 3 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+6 & \code{[5,9,3,2,1,0,2,3,3,1,0,0]} & 3 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}[style=console,title={\$ java P4JumpGame}]
+Test 1: [2, 3, 1, 1, 4] -> B=2, A=2, expected 2  PASS
+Test 2: [2, 3, 0, 1, 4] -> B=2, A=2, expected 2  PASS
+Test 3: [0] -> B=0, A=0, expected 0  PASS
+Test 4: [1, 2] -> B=1, A=1, expected 1  PASS
+Test 5: [1, 1, 1, 1] -> B=3, A=3, expected 3  PASS
+Test 6: [5, 9, 3, 2, 1, 0, 2, 3, 3, 1, 0, 0] -> B=3, A=3, expected 3  PASS
+6/6 passed
+\end{lstlisting}
+
+\begin{lstlisting}[style=console,title={\$ python3 p4\_jump\_game.py}]
+Test 1: [2, 3, 1, 1, 4] -> B=2, A=2, expected 2  PASS
+Test 2: [2, 3, 0, 1, 4] -> B=2, A=2, expected 2  PASS
+Test 3: [0] -> B=0, A=0, expected 0  PASS
+Test 4: [1, 2] -> B=1, A=1, expected 1  PASS
+Test 5: [1, 1, 1, 1] -> B=3, A=3, expected 3  PASS
+Test 6: [5, 9, 3, 2, 1, 0, 2, 3, 3, 1, 0, 0] -> B=3, A=3, expected 3  PASS
+6/6 passed
+\end{lstlisting}
+
+\subsection{Хугацаа болон санах ойн зарцуулалт}
+
+\begin{table}[H]
+\centering\small
+\caption{Jump Game II: онолын үнэлгээ}
+\begin{tabularx}{\linewidth}{LLL}
+\toprule
+\textbf{} & \textbf{B хувилбар} & \textbf{A хувилбар} \\
+\midrule
+Хугацаа (муу тохиолдол) & O(n\textsuperscript{2}) (бүх элемент 1) & O(n) \\
+Хугацаа (сайн тохиолдол) & O(1) (nums[0] ≥ n − 1) & O(1) \\
+Нэмэлт санах ой & O(1) & O(1) \\
+Алгоритм & арагшаа хомхойлох, алхам бүрт дахин хайлт & урагшаа хомхойлох, нэг дамжилт \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Гүйцэтгэлийн хугацааны харьцуулалт}
+
+Тест: n урттай, бүх элемент нь 1 массив (n − 1 үсрэлт хийх буюу B хувилбарын хамгийн муу
+тохиолдол). B/A нь B хугацааг A хугацаанд хуваасан харьцаа буюу A хувилбар хэд дахин хурдан
+болохыг харуулна.
+
+\begin{table}[H]
+\centering\small
+\caption{Jump Game II: гүйцэтгэлийн хугацаа (мс), бүх элемент 1}
+\begin{tabularx}{\linewidth}{lRRRRRR}
+\toprule
+\textbf{n} & \textbf{Java B} & \textbf{Java A} & \textbf{Java B/A} & \textbf{Python B} & \textbf{Python A} & \textbf{Python B/A} \\
+\midrule
+1 000 & 0.106 & 0.028 & \textbf{3.8×} & 11.7 & 0.059 & \textbf{198.6×} \\
+2 000 & 0.341 & 0.053 & \textbf{6.5×} & 48.6 & 0.129 & \textbf{376.0×} \\
+4 000 & 1.35 & 0.056 & \textbf{24.4×} & 201 & 0.269 & \textbf{747.9×} \\
+8 000 & 5.33 & 0.023 & \textbf{233.6×} & 809 & 0.550 & \textbf{1471.1×} \\
+16 000 & 21.3 & 0.056 & \textbf{379.9×} & 3 293 & 1.09 & \textbf{3031.6×} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{fig/p4_time.png}
+\caption{Jump Game II: B хувилбар квадрат, A хувилбар шугаман өснө (логарифм тэнхлэг)}
+\end{figure}
+
+n хоёр дахин өсөхөд B хувилбарын хугацаа Python дээр 4.1,
+Java дээр 4.0 дахин өсөж байгаа нь O(n\textsuperscript{2})-ийг баталж байна. A хувилбарын хугацаа
+Python дээр шугаман (2.0 дахин) өссөн. Java-гийн A хувилбар 0.1 мс-ээс бага тул
+хэмжилтийн хэлбэлзэл (таймер, JIT) давамгайлж байна. n = 16 000 үед A хувилбар Java дээр
+380, Python дээр 3032 дахин хурдан ажиллав.
+
+\subsection{Санах ойн хэрэглээний харьцуулалт}
+
+Хоёр хувилбар хоёулаа хэдхэн бүхэл тоон хувьсагч ашигладаг тул нэмэлт санах ой
+\textbf{O(1)}. Хэмжилтээр Java дээр хоёр хувилбарт хуваарилалт 0, Python дээр оргил санах ой
+0.2 КБ ба 0.2 КБ гарсан. Иймд сайжруулалт нэмэлт санах ой зарцуулалгүйгээр зөвхөн
+алгоритмын өөрчлөлтөөр хугацааг O(n\textsuperscript{2})-ээс O(n) болгосон.
+
+\section{Бодлого 5: Open the Lock (B ба A түвшин)}
+\noindent\textit{LeetCode №752:} \url{https://leetcode.com/problems/open-the-lock/}
+
+\subsection{Бодлогын зорилго}
+
+4 дугуйтай цоож "0000" төлөвөөс эхэлнэ. Нэг алхамд нэг дугуйг нэг цифрээр эргүүлнэ
+(9 → 0, 0 → 9 эргэлттэй). \code{deadends} жагсаалтад байгаа төлөвт орвол цоож түгжигдэнэ.
+\code{target} төлөвт хүрэх хамгийн цөөн алхмын тоог олох; боломжгүй бол −1.
+
+\subsection{Алгоритмын санаа (B түвшин)}
+
+Төлөв бүр (10\textsuperscript{4} ширхэг) нь графын орой, нэг алхмаар шилжих 8 төлөв нь хөрш
+оройнууд. Ирмэг бүрийн жин 1 тул хамгийн богино замыг \textbf{гүехэн хайлтаар (BFS)} олно:
+
+\begin{enumerate}
+
+\item "0000"-ийг дараалалд хийнэ. deadends-ийг эхнээс нь \code{visited} олонлогт хийж,
+тэдгээрт орохыг хориглоно.
+\item Дарааллыг түвшнээр нь боловсруулна: түвшин бүрийн дараа алхмын тоо 1-ээр нэмэгдэнэ.
+target-д хүрвэл тухайн алхмын тоог буцаана.
+\item Төлөв бүрийн 8 хөршийг шинэ \textbf{мөр} (string) хэлбэрээр үүсгэж, өмнө нь ороогүй бол дараалалд
+хийнэ.
+
+\end{enumerate}
+
+\textbf{Сул тал:} хайлт зөвхөн эхлэлээс тэлдэг тул target хол байвал бараг бүх төлөвийг үзнэ.
+Хөрш бүрт шинэ мөр объект үүсгэж, хаш тооцоолдог.
+
+\subsection{Хэрхэн сайжруулсан (A түвшин)}
+
+\begin{enumerate}
+
+\item \textbf{Хоёр талын гүехэн хайлт (bidirectional BFS).} Хайлтыг "0000" ба target хоёр талаас нэгэн
+зэрэг явуулж, хоёр фронт уулзах үед зогсооно. Салаалалт b, зай d бол нэг талын BFS ≈ b\textsuperscript{d},
+хоёр талын BFS ≈ 2·b\textsuperscript{d/2} төлөв үзнэ. Үргэлж \textbf{жижиг} фронтыг тэлнэ.
+\item \textbf{Төлөвийг бүхэл тоогоор кодлох.} "0202" → 202 гэх мэтээр 0…10\textsuperscript{k}−1 тоо болгож,
+\code{visited} ба \code{dead}-ийг \code{boolean[]} / \code{bytearray} массиваар
+хадгална. Хөршийг \code{cur ± 10\textsuperscript{w}} гэж арифметикээр бодох тул мөр, хаш хэрэггүй.
+\item target-ийн бүх хөрш deadends-д байвал (target тал хаагдсан) target талын фронт эхний алхамд хоосон
+болж, хайлт шууд −1 буцаана. B хувилбар энэ үед хүрч болох бүх төлөвийг үзнэ.
+
+\end{enumerate}
+
+LeetCode-д k = 4 байдаг ч гүйцэтгэлийн өсөлтийг харахын тулд хоёр хувилбарыг дурын k дугуйд
+ажилладаг байдлаар бичсэн. B ба A хувилбарын хариуг тестүүд болон санамсаргүй 300 оролт (k = 2…4) дээр
+тулгаж шалгасан.
+
+\subsection{Хэрэгжүүлэлт}
+
+\lstinputlisting[style=javastyle,title={Java --- \texttt{java/P5OpenLock.java}}]{code/java/P5OpenLock.java}
+
+\lstinputlisting[style=pystyle,title={Python --- \texttt{python/p5\_open\_lock.py}}]{code/python/p5_open_lock.py}
+
+\subsection{Тестийн үр дүн}
+
+Java программын \code{main} функц болон Python файлын \code{\_\_main\_\_} хэсэг LeetCode дээрх жишээ болон нэмэлт тестүүдийг ажиллуулж, зөв хариутай харьцуулна. Java дээр 6/6, Python дээр 6/6 тест амжилттай давсан. 3-р тест нь target-ийн 8 хөрш бүгд deadends-д орсон тохиолдлыг шалгана.
+
+\begin{table}[H]
+\centering\small
+\caption{Open the Lock: тестийн үр дүн}
+\begin{tabularx}{\linewidth}{cXlcc}
+\toprule
+\textbf{№} & \textbf{Оролт} & \textbf{Зөв хариу} & \textbf{Java} & \textbf{Python} \\
+\midrule
+1 & \code{target="0202", 5 deadends} & 6 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+2 & \code{target="0009", deadend "8888"} & 1 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+3 & \code{target="8888", 8 хөрш нь deadends-д} & -1 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+4 & \code{target="8888", deadend "0000"} & -1 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+5 & \code{target="0000"} & 0 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+6 & \code{target="5555", deadends хоосон} & 20 & \textcolor{passgreen}{\textbf{PASS}} & \textcolor{passgreen}{\textbf{PASS}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}[style=console,title={\$ java P5OpenLock}]
+Test 1: target="0202", 5 deadends -> B=6, A=6, expected 6  PASS
+Test 2: target="0009", 1 deadends -> B=1, A=1, expected 1  PASS
+Test 3: target="8888", 8 deadends -> B=-1, A=-1, expected -1  PASS
+Test 4: target="8888", 1 deadends -> B=-1, A=-1, expected -1  PASS
+Test 5: target="0000", 0 deadends -> B=0, A=0, expected 0  PASS
+Test 6: target="5555", 0 deadends -> B=20, A=20, expected 20  PASS
+6/6 passed
+\end{lstlisting}
+
+\begin{lstlisting}[style=console,title={\$ python3 p5\_open\_lock.py}]
+Test 1: target="0202", 5 deadends -> B=6, A=6, expected 6  PASS
+Test 2: target="0009", 1 deadends -> B=1, A=1, expected 1  PASS
+Test 3: target="8888", 8 deadends -> B=-1, A=-1, expected -1  PASS
+Test 4: target="8888", 1 deadends -> B=-1, A=-1, expected -1  PASS
+Test 5: target="0000", 0 deadends -> B=0, A=0, expected 0  PASS
+Test 6: target="5555", 0 deadends -> B=20, A=20, expected 20  PASS
+6/6 passed
+\end{lstlisting}
+
+\subsection{Хугацаа болон санах ойн зарцуулалт}
+
+N = 10\textsuperscript{k} төлөвийн тоо, төлөв бүр 2k хөрштэй.
+
+\begin{table}[H]
+\centering\small
+\caption{Open the Lock: онолын үнэлгээ}
+\begin{tabularx}{\linewidth}{LLL}
+\toprule
+\textbf{} & \textbf{B хувилбар} & \textbf{A хувилбар} \\
+\midrule
+Хугацаа (муу тохиолдол) & O(N · k\textsuperscript{2}): 2k хөрш тус бүр k урттай мөр үүсгэнэ & O(N · k): хөршийг O(1) арифметикээр \\
+Үзэх төлөвийн тоо (ердийн) & ≈ b\textsuperscript{d} & ≈ 2·b\textsuperscript{d/2} \\
+Санах ой & O(N · k): олонлог дахь мөрүүд & O(N): битийн/байтын массивууд \\
+target хаагдсан үед & хүрч болох бүх төлөв & O(N) массив үүсгэх + 2k шалгалт \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Гүйцэтгэлийн хугацааны харьцуулалт}
+
+Хоёр төрлийн тест ашигласан. \textbf{far}: target = "55…5" (эхлэлээс хамгийн хол буюу 5k
+алхам), нийт төлөвийн ≈2\% нь deadends-д орсон (хоёр хэлэнд ижил дүрмээр сонгосон). \textbf{blocked}: target-ийн
+2k хөрш бүгд deadends-д орсон тул хариу −1. k = 4, 5, 6 үед төлөвийн тоо 10\textsuperscript{4}, 10\textsuperscript{5},
+10\textsuperscript{6}.
+
+\begin{table}[H]
+\centering\small
+\caption{Open the Lock (far): гүйцэтгэлийн хугацаа (мс)}
+\begin{tabularx}{\linewidth}{lRRRRRR}
+\toprule
+\textbf{k} & \textbf{Java B} & \textbf{Java A} & \textbf{Java B/A} & \textbf{Python B} & \textbf{Python A} & \textbf{Python B/A} \\
+\midrule
+4 & 4.38 & 0.383 & \textbf{11.4×} & 16.3 & 4.59 & \textbf{3.5×} \\
+5 & 72.2 & 2.03 & \textbf{35.5×} & 215 & 57.9 & \textbf{3.7×} \\
+6 & 978 & 31.6 & \textbf{31.0×} & 2 880 & 738 & \textbf{3.9×} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{fig/p5_far.png}
+\caption{Open the Lock (far): B ба A хувилбарын хугацаа (логарифм тэнхлэг)}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Open the Lock (blocked): гүйцэтгэлийн хугацаа (мс)}
+\begin{tabularx}{\linewidth}{lRRRRRR}
+\toprule
+\textbf{k} & \textbf{Java B} & \textbf{Java A} & \textbf{Java B/A} & \textbf{Python B} & \textbf{Python A} & \textbf{Python B/A} \\
+\midrule
+4 & 2.33 & 0.014 & \textbf{165.5×} & 16.8 & 0.0032 & \textbf{5236.6×} \\
+5 & 60.5 & 0.053 & \textbf{1137.1×} & 221 & 0.0085 & \textbf{25953.7×} \\
+6 & 926 & 1.31 & \textbf{708.4×} & 2 894 & 0.099 & \textbf{29173.9×} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{far} тестэд A хувилбар k = 6 үед Java дээр 31, Python дээр
+3.9 дахин хурдан. Java-д мөр объект үүсгэх, хаш тооцох зардал их тул бүхэл
+тоон кодлолын ашиг илүү том байна. Python-д бүхэл тоо ч гэсэн объект тул хурдсалт голчлон хоёр талын
+хайлт цөөн төлөв үзсэнээс үүдэлтэй. \textbf{blocked} тестэд B хувилбар бүх төлөвийг үзэж
+k = 6 үед Java дээр 926 мс, Python дээр 2 894 мс зарцуулсан бол A хувилбар
+target талын фронт хоосон болмогц зогсож, Java дээр 1.31 мс, Python дээр 0.099 мс
+зарцуулав. Энэ хугацааны дийлэнх нь массив үүсгэх ажил юм.
+
+\subsection{Санах ойн хэрэглээний харьцуулалт}
+
+\begin{table}[H]
+\centering\small
+\caption{Open the Lock (far): санах ой}
+\begin{tabularx}{\linewidth}{lRRRR}
+\toprule
+\textbf{k} & \textbf{Java B (хуваарилсан)} & \textbf{Java A (хуваарилсан)} & \textbf{Python B (оргил)} & \textbf{Python A (оргил)} \\
+\midrule
+4 & 4.3 МБ & 146.6 КБ & 952.2 КБ & 174.4 КБ \\
+5 & 53.1 МБ & 1.4 МБ & 9.4 МБ & 1.6 МБ \\
+6 & 616.0 МБ & 14.3 МБ & 76.1 МБ & 14.8 МБ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Open the Lock (blocked): санах ой}
+\begin{tabularx}{\linewidth}{lRRRR}
+\toprule
+\textbf{k} & \textbf{Java B (хуваарилсан)} & \textbf{Java A (хуваарилсан)} & \textbf{Python B (оргил)} & \textbf{Python A (оргил)} \\
+\midrule
+4 & 4.3 МБ & 146.6 КБ & 960.6 КБ & 30.0 КБ \\
+5 & 54.0 МБ & 1.4 МБ & 9.5 МБ & 293.8 КБ \\
+6 & 628.2 МБ & 14.3 МБ & 77.0 МБ & 2.9 МБ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+B хувилбар үзсэн төлөв бүрийг мөр объект хэлбэрээр олонлогт хадгалдаг тул санах ой
+төлөвийн тоотой шууд хамааралтай бөгөөд нэг төлөв олон байт эзэлнэ: k = 6 үед Java дээр
+616.0 МБ хуваарилсан, Python-ий оргил 76.1 МБ. A хувилбар k = 6 үед Java дээр
+3 \code{boolean[]} (3 × 1 МБ) ба 3 \code{int[]} фронтын массив (3 × 4 МБ) буюу 14.3 МБ
+тогтмол хэмжээ хуваарилна. Python-ий A хувилбар 3 \code{bytearray} (3 × 1 МБ) ба фронтын
+жагсаалт хэрэглэж, оргил нь 14.8 МБ байна. Иймд A хувилбар хугацааны зэрэгцээ санах ойг
+Java дээр 43, Python дээр 5 дахин хэмнэсэн.
+
+\section{Дүгнэлт}
+
+\begin{itemize}
+
+\item Таван бодлогыг Java болон Python хэлээр тэмдэгт мөрийн хайлт, гүн хайлт, гүехэн хайлт болон
+хомхойлох аргаар бодож, бүх тест хоёр хэл дээр амжилттай давсан.
+\item Бодлого бүрийн хугацаа, санах ойн зарцуулалтыг онолын хувьд тодорхойлж, оролтын хэмжээг өсгөх
+хэмжилтээр баталгаажуулсан (KMP — O(n + m), Flood Fill — O(m·n), Assign Cookies — O(n log n)).
+\item KMP алгоритм нь энгийн хайлтын хамгийн муу тохиолдолд (m = 100) Java дээр
+≈22, Python дээр ≈35 дахин хурдан ажилласан.
+\item Jump Game II-д арагшаа хомхойлох аргыг урагшаа хомхойлох (түвшний BFS) аргаар сольж, хугацааг
+O(n\textsuperscript{2})-ээс O(n) болгосон; n = 16 000 үед Java дээр 380, Python дээр
+3032 дахин хурдсав.
+\item Open the Lock-д хоёр талын BFS ба бүхэл тоон төлөв ашигласнаар k = 6 үед хугацаа Java дээр
+31, Python дээр 3.9 дахин, санах ой мөн олон дахин багассан.
+\item Бие даалт №1-ийн сайжруулалтаас ялгаатай нь энэ удаагийн хоёр сайжруулалт санах ойг нэмэлтээр
+зарцуулаагүй: илүү тохиромжтой хайлтын стратеги болон өгөгдлийн бүтэц хугацаа, санах ойг хоёуланг нь
+багасгасан.
+
+\end{itemize}
+
+\section*{Ашигласан материал}\label{refs}
+\addcontentsline{toc}{section}{Ашигласан материал}
+
+\begin{enumerate}
+\item LeetCode №28 — Find the Index of the First Occurrence in a String. \url{https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/}\item LeetCode №733 — Flood Fill. \url{https://leetcode.com/problems/flood-fill/}\item LeetCode №455 — Assign Cookies. \url{https://leetcode.com/problems/assign-cookies/}\item LeetCode №45 — Jump Game II. \url{https://leetcode.com/problems/jump-game-ii/}\item LeetCode №752 — Open the Lock. \url{https://leetcode.com/problems/open-the-lock/}\item T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein. Introduction to Algorithms, 4th ed., MIT Press, 2022 (15-р бүлэг: Greedy Algorithms, 20-р бүлэг: Elementary Graph Algorithms, 32-р бүлэг: String Matching).\item D. E. Knuth, J. H. Morris, V. R. Pratt. Fast Pattern Matching in Strings. SIAM Journal on Computing, 6(2), 1977.\item F.CSM301 Алгоритмын шинжилгээ ба зохиомж — лекцийн материал, ШУТИС МХТС.
+\end{enumerate}
+
+\section*{Хавсралт 1. Тестийн бүрэн гаралт}\label{appA}
+\addcontentsline{toc}{section}{Хавсралт 1. Тестийн бүрэн гаралт}
+
+\begin{lstlisting}[style=console,title={Java тестийн гаралт}]
+== P1StrStr ==
+Test 1: ("sadbutsad", "sad") -> 0, expected 0  PASS
+Test 2: ("leetcode", "leeto") -> -1, expected -1  PASS
+Test 3: ("a", "a") -> 0, expected 0  PASS
+Test 4: ("mississippi", "issip") -> 4, expected 4  PASS
+Test 5: ("aaaaab", "aab") -> 3, expected 3  PASS
+Test 6: ("abc", "abcd") -> -1, expected -1  PASS
+6/6 passed
+== P2FloodFill ==
+Test 1: [[2, 2, 2], [2, 2, 0], [2, 0, 1]]  PASS
+Test 2: [[0, 0, 0], [0, 0, 0]]  PASS
+Test 3: [[0, 0, 0], [0, 1, 1]]  PASS
+Test 4: [[1, 0, 1], [0, 3, 0], [1, 0, 1]]  PASS
+4/4 passed
+== P3AssignCookies ==
+Test 1: g=[1, 2, 3], s=[1, 1] -> 1, expected 1  PASS
+Test 2: g=[1, 2], s=[1, 2, 3] -> 2, expected 2  PASS
+Test 3: g=[10, 9, 8, 7], s=[5, 6, 7, 8] -> 2, expected 2  PASS
+Test 4: g=[1, 2, 3], s=[] -> 0, expected 0  PASS
+Test 5: g=[2], s=[1, 1, 1] -> 0, expected 0  PASS
+Test 6: g=[1, 1, 1], s=[3] -> 1, expected 1  PASS
+6/6 passed
+== P4JumpGame ==
+Test 1: [2, 3, 1, 1, 4] -> B=2, A=2, expected 2  PASS
+Test 2: [2, 3, 0, 1, 4] -> B=2, A=2, expected 2  PASS
+Test 3: [0] -> B=0, A=0, expected 0  PASS
+Test 4: [1, 2] -> B=1, A=1, expected 1  PASS
+Test 5: [1, 1, 1, 1] -> B=3, A=3, expected 3  PASS
+Test 6: [5, 9, 3, 2, 1, 0, 2, 3, 3, 1, 0, 0] -> B=3, A=3, expected 3  PASS
+6/6 passed
+== P5OpenLock ==
+Test 1: target="0202", 5 deadends -> B=6, A=6, expected 6  PASS
+Test 2: target="0009", 1 deadends -> B=1, A=1, expected 1  PASS
+Test 3: target="8888", 8 deadends -> B=-1, A=-1, expected -1  PASS
+Test 4: target="8888", 1 deadends -> B=-1, A=-1, expected -1  PASS
+Test 5: target="0000", 0 deadends -> B=0, A=0, expected 0  PASS
+Test 6: target="5555", 0 deadends -> B=20, A=20, expected 20  PASS
+6/6 passed
+\end{lstlisting}
+
+\begin{lstlisting}[style=console,title={Python тестийн гаралт}]
+== p1_str_str.py ==
+Test 1: ("sadbutsad", "sad") -> 0, expected 0  PASS
+Test 2: ("leetcode", "leeto") -> -1, expected -1  PASS
+Test 3: ("a", "a") -> 0, expected 0  PASS
+Test 4: ("mississippi", "issip") -> 4, expected 4  PASS
+Test 5: ("aaaaab", "aab") -> 3, expected 3  PASS
+Test 6: ("abc", "abcd") -> -1, expected -1  PASS
+6/6 passed
+== p2_flood_fill.py ==
+Test 1: [[2, 2, 2], [2, 2, 0], [2, 0, 1]]  PASS
+Test 2: [[0, 0, 0], [0, 0, 0]]  PASS
+Test 3: [[0, 0, 0], [0, 1, 1]]  PASS
+Test 4: [[1, 0, 1], [0, 3, 0], [1, 0, 1]]  PASS
+4/4 passed
+== p3_assign_cookies.py ==
+Test 1: g=[1, 2, 3], s=[1, 1] -> 1, expected 1  PASS
+Test 2: g=[1, 2], s=[1, 2, 3] -> 2, expected 2  PASS
+Test 3: g=[10, 9, 8, 7], s=[5, 6, 7, 8] -> 2, expected 2  PASS
+Test 4: g=[1, 2, 3], s=[] -> 0, expected 0  PASS
+Test 5: g=[2], s=[1, 1, 1] -> 0, expected 0  PASS
+Test 6: g=[1, 1, 1], s=[3] -> 1, expected 1  PASS
+6/6 passed
+== p4_jump_game.py ==
+Test 1: [2, 3, 1, 1, 4] -> B=2, A=2, expected 2  PASS
+Test 2: [2, 3, 0, 1, 4] -> B=2, A=2, expected 2  PASS
+Test 3: [0] -> B=0, A=0, expected 0  PASS
+Test 4: [1, 2] -> B=1, A=1, expected 1  PASS
+Test 5: [1, 1, 1, 1] -> B=3, A=3, expected 3  PASS
+Test 6: [5, 9, 3, 2, 1, 0, 2, 3, 3, 1, 0, 0] -> B=3, A=3, expected 3  PASS
+6/6 passed
+== p5_open_lock.py ==
+Test 1: target="0202", 5 deadends -> B=6, A=6, expected 6  PASS
+Test 2: target="0009", 1 deadends -> B=1, A=1, expected 1  PASS
+Test 3: target="8888", 8 deadends -> B=-1, A=-1, expected -1  PASS
+Test 4: target="8888", 1 deadends -> B=-1, A=-1, expected -1  PASS
+Test 5: target="0000", 0 deadends -> B=0, A=0, expected 0  PASS
+Test 6: target="5555", 0 deadends -> B=20, A=20, expected 20  PASS
+6/6 passed
+\end{lstlisting}
+
+\section*{Хавсралт 2. Хэмжилтийн түүхий өгөгдөл}\label{appB}
+\addcontentsline{toc}{section}{Хавсралт 2. Хэмжилтийн түүхий өгөгдөл}
+
+\begin{lstlisting}[style=console,title={Java хэмжилт}]
+problem,case,n,variant,ms,mem_kb
+P1,worst,100000,C,0.4145,0.4
+P1,worst,200000,C,0.9495,0.4
+P1,worst,400000,C,1.9076,0.4
+P1,worst,800000,C,3.7964,0.4
+P1,worst,1600000,C,7.5875,0.4
+P1,naive,100000,C,10.5172,0.0
+P1,naive,200000,C,21.1956,0.0
+P1,naive,400000,C,42.4127,0.0
+P2,full,15625,C,0.3304,61.1
+P2,full,62500,C,0.5230,244.2
+P2,full,250000,C,2.3371,976.6
+P2,full,1000000,C,9.7741,3906.3
+P2,full,4000000,C,33.8113,15625.1
+P3,random,100000,C,10.5024,781.3
+P3,random,200000,C,22.4110,1562.5
+P3,random,400000,C,46.7746,3125.0
+P3,random,800000,C,98.1685,6250.0
+P3,random,1600000,C,206.5743,12500.0
+P4,ones,1000,B,0.1060,0.0
+P4,ones,1000,A,0.0281,0.0
+P4,ones,2000,B,0.3409,0.0
+P4,ones,2000,A,0.0527,0.0
+P4,ones,4000,B,1.3517,0.0
+P4,ones,4000,A,0.0555,0.0
+P4,ones,8000,B,5.3265,0.0
+P4,ones,8000,A,0.0228,0.0
+P4,ones,16000,B,21.2760,0.0
+P4,ones,16000,A,0.0560,0.0
+P5,far,4,B,4.3778,4367.4
+P5,far,4,A,0.3825,146.6
+P5,far,5,B,72.1915,54340.9
+P5,far,5,A,2.0319,1465.0
+P5,far,6,B,977.6791,630782.8
+P5,far,6,A,31.5802,14648.6
+P5,blocked,4,B,2.3337,4443.4
+P5,blocked,4,A,0.0141,146.6
+P5,blocked,5,B,60.4919,55335.4
+P5,blocked,5,A,0.0532,1465.0
+P5,blocked,6,B,925.8978,643286.7
+P5,blocked,6,A,1.3071,14648.6
+\end{lstlisting}
+
+\begin{lstlisting}[style=console,title={Python хэмжилт}]
+problem,case,n,variant,ms,mem_kb
+P1,worst,100000,C,9.6919,0.9
+P1,worst,200000,C,19.4041,0.9
+P1,worst,400000,C,38.5801,0.9
+P1,worst,800000,C,77.3030,0.9
+P1,worst,1600000,C,154.4970,0.9
+P1,naive,100000,C,340.2245,0.2
+P1,naive,200000,C,677.7426,0.2
+P1,naive,400000,C,1349.5668,0.2
+P2,full,15625,C,6.8689,235.5
+P2,full,62500,C,27.5017,970.9
+P2,full,250000,C,121.3736,6788.1
+P2,full,1000000,C,513.9385,29318.4
+P2,full,4000000,C,2104.5785,121727.7
+P3,random,100000,C,32.7279,1953.0
+P3,random,200000,C,70.0203,3906.2
+P3,random,400000,C,151.5327,7812.4
+P3,random,800000,C,333.2457,15624.9
+P3,random,1600000,C,727.1533,31249.9
+P4,ones,1000,B,11.7183,0.2
+P4,ones,1000,A,0.0590,0.2
+P4,ones,2000,B,48.6232,0.2
+P4,ones,2000,A,0.1293,0.2
+P4,ones,4000,B,201.4780,0.2
+P4,ones,4000,A,0.2694,0.2
+P4,ones,8000,B,809.1095,0.2
+P4,ones,8000,A,0.5500,0.2
+P4,ones,16000,B,3292.5711,0.2
+P4,ones,16000,A,1.0861,0.2
+P5,far,4,B,16.2731,952.2
+P5,far,4,A,4.5866,174.4
+P5,far,5,B,215.4515,9674.7
+P5,far,5,A,57.9446,1597.1
+P5,far,6,B,2880.2464,77965.8
+P5,far,6,A,738.3383,15155.3
+P5,blocked,4,B,16.7570,960.6
+P5,blocked,4,A,0.0032,30.0
+P5,blocked,5,B,220.6066,9765.1
+P5,blocked,5,A,0.0085,293.8
+P5,blocked,6,B,2894.0534,78896.1
+P5,blocked,6,A,0.0992,2930.7
+\end{lstlisting}
+
+\end{document}
